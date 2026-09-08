@@ -1,6 +1,11 @@
 import Foundation
 import Flutter
+
+#if SWIFT_PACKAGE
+import BraintreeCore
+#else
 import Braintree
+#endif
 
 open class BaseFlutterBraintreePlugin: NSObject {
     internal var isHandlingResult = false

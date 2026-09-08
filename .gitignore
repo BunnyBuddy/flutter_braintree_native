@@ -84,11 +84,10 @@ ios/Flutter/tmp.xcconfig
 ios/Flutter/flutter_export_environment.sh
 
 # iOS Pod-related files
-ios/Pods/
+**/Pods/
 
 # SwiftPM build stuff (Xcode 12+)
 ios/.swiftpm/
 ios/.build/
 
-*.lock
 *.orig

@@ -1,6 +1,12 @@
 import Flutter
 import UIKit
+
+#if SWIFT_PACKAGE
+import BraintreeCore
+import BraintreeDataCollector
+#else
 import Braintree
+#endif
 
 public class BraintreeDeviceCollector: NSObject {
 

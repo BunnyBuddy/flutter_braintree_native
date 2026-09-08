@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'flutter_braintree_native'
-  s.version          = '0.1.0'
+  s.version          = '0.1.8'
   s.summary          = 'A Flutter plugin that wraps native sdks for Braintree Paypal, Venmo, Google Pay, Apple Pay, Card, Data Collector'
   s.description      = <<-DESC
   A Flutter plugin that wraps the Braintree Native SDKs (Not Drop-in).
@@ -13,8 +13,7 @@ Pod::Spec.new do |s|
   }
 
   s.source           = { :path => '.' }
-  s.source_files = 'Classes/**/*'
-#  s.public_header_files = 'Classes/**/*.h'
+  s.source_files = 'Sources/flutter_braintree_native/**/*.swift'
   s.module_name = 'flutter_braintree_native'
   s.static_framework = true
   s.pod_target_xcconfig = {

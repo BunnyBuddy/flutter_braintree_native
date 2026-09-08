@@ -1,6 +1,19 @@
 import Flutter
 import UIKit
+import PassKit
+
+#if SWIFT_PACKAGE
+import BraintreeCore
+import BraintreeCard
+import BraintreeDataCollector
+import BraintreePayPal
+import BraintreeVenmo
+import BraintreeApplePay
+import BraintreeThreeDSecure
+#else
 import Braintree
+#endif
+
 import PassKit
 
 public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPlugin, PKPaymentAuthorizationViewControllerDelegate {

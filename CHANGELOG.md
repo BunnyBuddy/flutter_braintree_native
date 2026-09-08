@@ -1,3 +1,16 @@
+## 0.1.8
+
+### Changed
+
+* Migrated iOS plugin integration to Swift Package Manager (SPM).
+* Added Swift Package Manager support for the iOS plugin.
+* Retained CocoaPods support for compatibility with older Flutter projects.
+* Unified the iOS native implementation so both Swift Package Manager and CocoaPods use the same source files.
+
+### Fixed
+
+* Prevented the iOS SPM and CocoaPods implementations from diverging by using a single shared native Swift implementation.
+
 ## 0.1.7
 
 ### Changed
