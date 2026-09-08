@@ -2,19 +2,16 @@
 
 A Flutter plugin that wraps the official Braintree Android and iOS native SDKs, enabling fully custom payment flows built with Flutter.
 
-Unlike older plugins, this package **does not rely on Braintree’s Drop-In**. Instead, it exposes native SDK functionality so you can design your own payment experience and stay aligned with modern Braintree integrations.
 
-#### This is a community-driven package and is not officially affiliated with Braintree or PayPal.
+Unlike older Flutter Braintree plugins, this package **does not rely on
+Braintree Drop-In**. Instead, it exposes functionality from Braintree's native
+SDKs so you can build your own payment experience in Flutter while retaining
+native tokenization and authentication capabilities.
 
-Special thanks to [Pikaju](https://github.com/pikaju)
-for the original Drop-In based implementation that inspired me to do this apparent rewrite.
+> **Note:** This is a community-driven package and is not officially
+> affiliated with Braintree or PayPal.
 
-| Platform | Card | PayPal | Google Pay | Venmo | Apple Pay |
-|----------|------|--------|------------|-------|-----------|
-| Android  | ✅    | ✅      | ✅          | ✅     | ❌         |
-| iOS      | ✅    | ✅      | ❌          | ✅     | ✅         |
-
-## ✨ Features
+### ✨ Features
 
 1. 💳 Credit Card payments (optional 3D Secure, optional billing & customer information)
 2. 🅿️ PayPal Checkout
@@ -22,11 +19,17 @@ for the original Drop-In based implementation that inspired me to do this appare
 4.  Apple Pay (IOS)
 5. 🟣 Venmo
 6. 📊 Device Data Collection (Fraud Detection)
-7. 🔐 Native SDK integration (no WebView hacks or drop-in)
+7. 🔐 Native SDK integration (no WebView-based payment UI or Drop-In)
+
+
+| Platform | Card | PayPal | Google Pay | Venmo | Apple Pay |
+|----------|------|--------|------------|-------|-----------|
+| Android  | ✅    | ✅      | ✅          | ✅     | ❌         |
+| iOS      | ✅    | ✅      | ❌          | ✅     | ✅         |
 
 ## 📦 Installation
 
-Add flutter_braintree_native to your `pubspec.yaml` file:
+Add `flutter_braintree_native` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
@@ -60,11 +63,23 @@ Add the wallet enabled meta-data tag to your `AndroidManifest.xml` (inside the `
 
 ### 🍎 iOS
 
-You may need to add or uncomment the following line at the top of your `ios/Podfile`:
+The iOS implementation requires **iOS 16.0 or later**.
+
+If your project uses CocoaPods, make sure your `ios/Podfile` contains:
 
 ```ruby
-platform :ios, '14.0'
+platform :ios, '16.0'
 ```
+
+### Swift Package Manager
+
+This plugin supports **Swift Package Manager (SPM)** and **CocoaPods**.
+
+For projects using a recent version of Flutter with Swift Package Manager enabled, no additional Braintree package configuration is required. Flutter automatically integrates the plugin's Swift package and its Braintree dependencies.
+
+The plugin also retains CocoaPods support for compatibility with Flutter projects and other plugins that still depend on CocoaPods.
+
+> **Note:** Your application can continue using CocoaPods even though this plugin supports Swift Package Manager. You do not need to migrate your entire application to SPM just to use `flutter_braintree_native`. But SPM should be preferred for better build times and future support.
 
 ### Apple Pay (iOS Only)
 #### ⚠️ Important: Apple Pay requires additional Xcode configuration.
@@ -84,7 +99,8 @@ If this capability is missing, Apple Pay will silently cancel.
 
 2️⃣ Create a Merchant ID (Apple Developer)
 
-Apple does not provide a shared test merchant ID.
+Apple Pay requires your own Merchant ID and additional configuration in Xcode
+and the Apple Developer account.
 
 You must:
 
@@ -92,17 +108,37 @@ Create a Merchant ID in the Apple Developer portal
 Example:
 
 1. merchant.com.yourcompany.yourapp
-2. Generate an Apple Pay certificate (Sandbox & Production)
-3. Upload the certificate to:
-4. Braintree Control Panel → Processing → Apple Pay
+2. Create/configure your Merchant ID in the Apple Developer portal.
+3. Create the required Apple Pay processing certificate.
+4. Upload the certificate to:
+   **Braintree Control Panel → Processing → Apple Pay**
 
 ### For PayPal / Venmo / 3D Secure
 
 ⚠️ **Important:** Upon cancellation (user canceled the operation/payment) Venmo doesn't return null, (we handled user cancellation like this only for Venmo, the rest of the payment methods return null). It returns an error with the message "User canceled Venmo".
 
-#### iOS Venmo / PayPal Redirect
+### iOS PayPal / Venmo / 3D Secure Redirects
 
-Add the following to your AppDelegate:
+Braintree may need to return control to your application after an external
+authentication or payment flow.
+
+Add the following URL handling to your `AppDelegate`:
+
+### CocoaPods projects
+
+If your iOS application uses CocoaPods:
+
+```swift
+import Braintree
+```
+
+If your iOS application uses Swift Package Manager:
+
+```swift
+import BraintreeCore
+```
+
+And add the following to your AppDelegate:
 
 ```swift
 override func application(_ app: UIApplication,
@@ -227,26 +263,23 @@ You can build your own payment UI entirely in Flutter while using the official B
 Access the payment nonce (if successful):
 
 ```dart
-// For example
-final result = await
-Braintree.startPayPal
-(
-authorization: BRAINTREE_TOKEN, // sandbox or production
-amount: 10.12,
-currencyCode: "USD",
-returnUrl: "${Your Website or Domain Name}/mobile/paypal",
+final result = await Braintree.startPayPal(
+  authorization: BRAINTREE_TOKEN,
+  amount: 10.12,
+  currencyCode: "USD",
+  returnUrl: "https://your-domain.com/mobile/paypal",
 );
 
 if (result != null) {
-if (result.containsKey('error')) {
-debugPrint("Error => ${result['error']}");
-} else {
-debugPrint("Nonce => ${result['nonce']}"); // This is your success token
+  if (result.containsKey('error')) {
+    debugPrint("Error => ${result['error']}");
+  } else {
+    debugPrint("Nonce => ${result['nonce']}");
+    
+    // if you need the device data for your backend (only required in case of fraud detection so its optional)
+    debugPrint("Device Data => ${result['deviceData']}");
+  }
 }
-}
-
-// if you need the device data for your backend (only required in case of fraud detection so its optional)
-String? deviceData = result["deviceData"];
 ```
 
 ### ⚠️ Security Notice
@@ -269,4 +302,4 @@ Contributions and improvements are welcome.
 
 ### 📄 License
 
-[MIT License]((/LICENSE))
+[MIT License](LICENSE)
