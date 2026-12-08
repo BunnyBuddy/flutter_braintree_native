@@ -1,3 +1,10 @@
+## 0.1.9
+
+### Changed
+
+* Updated native braintree android dependencies to 5.35.0
+* Updated native braintree ios dependencies to 7.14.0
+
 ## 0.1.8
 
 ### Changed

@@ -43,17 +43,18 @@ android {
 
 dependencies {
     implementation(platform("org.jetbrains.kotlin:kotlin-bom:2.2.10"))
-    implementation "com.google.android.gms:play-services-wallet:19.5.0"
+    implementation "com.google.android.gms:play-services-wallet:20.0.0"
     implementation "androidx.appcompat:appcompat:1.8.0"
     implementation "androidx.constraintlayout:constraintlayout:2.2.2"
+    implementation "androidx.core:core:1.19.1"
 
-    implementation 'com.braintreepayments.api:google-pay:5.31.0'
-    implementation 'com.braintreepayments.api:card:5.31.0'
-    implementation 'com.braintreepayments.api:braintree-core:5.31.0'
-    implementation "com.braintreepayments.api:data-collector:5.31.0"
-    implementation "com.braintreepayments.api:venmo:5.31.0"
-    implementation "com.braintreepayments.api:paypal:5.31.0"
-    implementation "com.braintreepayments.api:three-d-secure:5.31.0"
+    implementation 'com.braintreepayments.api:google-pay:5.35.0'
+    implementation 'com.braintreepayments.api:card:5.35.0'
+    implementation 'com.braintreepayments.api:braintree-core:5.35.0'
+    implementation "com.braintreepayments.api:data-collector:5.35.0"
+    implementation "com.braintreepayments.api:venmo:5.35.0"
+    implementation "com.braintreepayments.api:paypal:5.35.0"
+    implementation "com.braintreepayments.api:three-d-secure:5.35.0"
 
     components.all {
         allVariants {
