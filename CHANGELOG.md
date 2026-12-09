@@ -1,3 +1,9 @@
+## 0.1.10
+
+### Fixed
+
+* Reverted native braintree androidx core dependency to 1.17.0 (because 1.19.0 was breaking on Android 17)
+
 ## 0.1.9
 
 ### Changed
