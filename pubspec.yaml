@@ -1,6 +1,6 @@
 name: flutter_braintree_native
 description: Flutter plugin that wraps the native Braintree SDKs. Enables payments with credit cards, PayPal, Google Pay, Apple Pay and more.
-version: 0.1.10
+version: 0.1.11
 
 homepage: https://github.com/BunnyBuddy/flutter_braintree_native
 repository: https://github.com/BunnyBuddy/flutter_braintree_native
@@ -16,8 +16,8 @@ topics:
   - venmo
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.16.0"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
 
 dev_dependencies:
   flutter_lints: ^6.0.0

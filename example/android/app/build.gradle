@@ -1,6 +1,5 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -27,18 +26,14 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
-//apply plugin: 'com.android.application'
-//apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
-
 android {
     namespace 'com.example.flutter_braintree_example'
-    compileSdkVersion 36
-    ndkVersion = "29.0.14206865"
+    compileSdk = 37
 
     defaultConfig {
         applicationId "com.example.flutter_braintree_example"
-        minSdkVersion 28
-        targetSdkVersion 36
+        minSdkVersion 29
+        targetSdkVersion 37
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }

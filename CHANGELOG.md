@@ -1,3 +1,16 @@
+## 0.1.11
+
+### Changed
+
+* Updated Android Gradle configuration for compatibility with newer Flutter versions.
+* Updated Android Gradle Plugin and Gradle wrapper versions in the example app.
+* Updated the example app's Android build configuration to support the latest Flutter tooling.
+* Improved compatibility with newer Android build tools and Gradle versions.
+
+### Fixed
+
+* Corrected Android library Gradle configuration by moving `compileSdk` to the appropriate configuration level.
+
 ## 0.1.10
 
 ### Fixed

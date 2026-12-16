@@ -1,17 +1,4 @@
 //file:noinspection GrPackage
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-        maven {
-            url "https://maven.google.com"
-        }
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.13.2'
-    }
-}
 
 allprojects {
     repositories {

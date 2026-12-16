@@ -1,17 +1,6 @@
 group = "com.bunnybuddy.flutter_braintree_native"
 version = "1.0"
 
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath "com.android.tools.build:gradle:8.13.2"
-    }
-}
-
 rootProject.allprojects {
     repositories {
         google()
@@ -25,20 +14,23 @@ rootProject.allprojects {
 apply plugin: "com.android.library"
 
 android {
+    namespace = "com.bunnybuddy.flutter_braintree_native"
+
+    compileSdk = 37
+
     defaultConfig {
-        compileSdkVersion 36
-        minSdkVersion 28
+        minSdk 29
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
-    ndkVersion = "29.0.14206865"
+
     lintOptions {
         disable "InvalidPackage"
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    namespace = "com.bunnybuddy.flutter_braintree_native"
 }
 
 dependencies {
