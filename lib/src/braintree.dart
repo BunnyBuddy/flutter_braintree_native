@@ -400,15 +400,35 @@ class Braintree {
     List<String>? allowedShippingCountries,
     bool shippingPhoneNumberRequired = false,
   }) async {
-    if (_validateRequired('tokenizationKey', tokenizationKey) != null || _validateRequired('amount', amount) != null || _validateRequired('currencyCode', currencyCode) != null || _validateRequired('merchantName', merchantName) != null || _validateRequired('environment', environment) != null) {
+    if (_validateRequired('tokenizationKey', tokenizationKey) != null ||
+        _validateRequired('amount', amount) != null ||
+        _validateRequired('currencyCode', currencyCode) != null ||
+        _validateRequired('merchantName', merchantName) != null ||
+        _validateRequired('environment', environment) != null) {
       return {'error': 'Google Pay fields must not be empty'};
     }
 
     if (shippingPhoneNumberRequired && !requestShippingAddress) {
-      return {'error': 'shippingPhoneNumberRequired requires requestShippingAddress to be true'};
+      return {
+        'error':
+            'shippingPhoneNumberRequired requires requestShippingAddress to be true',
+      };
     }
-    final countries = allowedShippingCountries?.map((country) => country.trim().toUpperCase()).toList();
-    if (countries != null && countries.any((country) => !RegExp(r'^[A-Z]{2}
+
+    final countries = allowedShippingCountries
+        ?.map((country) => country.trim().toUpperCase())
+        .toList();
+
+    if (countries != null &&
+        countries.any((country) => !RegExp(r'^[A-Z]{2}$').hasMatch(country))) {
+      return {
+        'error':
+            'allowedShippingCountries must contain ISO 3166-1 alpha-2 country codes',
+      };
+    }
+
+    try {
+      final result = await _kChannel.invokeMethod('startGooglePay', {
         'tokenizationKey': tokenizationKey,
         'amount': amount,
         'currencyCode': currencyCode,
