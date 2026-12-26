@@ -1,3 +1,17 @@
+## 0.1.12 (unreleased)
+
+### Added
+
+* Added opt-in native shipping address collection for Google Pay (Android), Apple Pay (iOS), and PayPal Checkout (Android and iOS).
+* Added a normalized `shippingAddress` response map, including nullable contact and postal fields.
+* Added Google Pay allowed-country and shipping-phone requirements.
+* Preserved existing payment behavior by keeping shipping address collection disabled by default.
+
+### Notes
+
+* Card and Venmo do not expose an equivalent native shipping-address picker.
+* Shipping address validation, shipping rates, taxes, and final transaction amounts must be verified server-side.
+
 ## 0.1.11
 
 ### Changed
