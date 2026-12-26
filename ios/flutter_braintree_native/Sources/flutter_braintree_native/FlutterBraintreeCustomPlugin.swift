@@ -128,10 +128,14 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
 
         let currencyCode = (args["currencyCode"] as? String) ?? "USD"
 
+        let requestShippingAddress = (args["requestShippingAddress"] as? Bool) ?? false
+        let shippingAddressEditable = (args["shippingAddressEditable"] as? Bool) ?? false
         let request = BTPayPalCheckoutRequest(
             amount: amount,
             intent: .sale,
-            currencyCode: currencyCode
+            currencyCode: currencyCode,
+            isShippingAddressEditable: shippingAddressEditable,
+            isShippingAddressRequired: requestShippingAddress
         )
 
         let paypalClient = BTPayPalClient(authorization: client.authorization.originalValue)
@@ -185,7 +189,8 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                     "nonce": account.nonce,
                     "email": account.email ?? "",
                     "payerId": account.payerID ?? "",
-                    "deviceData": deviceData ?? ""
+                    "deviceData": deviceData ?? "",
+                    "shippingAddress": self.normalizedPayPalAddress(account.shippingAddress, phone: account.phone).map { $0 as Any } ?? NSNull()
                 ]
 
                 print("📤 Returning PayPal result")
@@ -518,6 +523,10 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
             request.countryCode = countryCode
             request.currencyCode = currencyCode
             request.merchantCapabilities = [.capability3DS, .capabilityDebit, .capabilityCredit]
+            let requestShippingAddress = (info["requestShippingAddress"] as? Bool) ?? false
+            if requestShippingAddress {
+                request.requiredShippingContactFields = [.name, .postalAddress, .phoneNumber]
+            }
 
             // Summary items — EXACTLY how Apple requires:
             request.paymentSummaryItems = [
@@ -560,6 +569,45 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
     }
 
 
+
+    // MARK: - SHIPPING ADDRESS NORMALIZATION
+
+    private func normalizedPayPalAddress(_ address: BTPostalAddress?, phone: String?) -> [String: Any]? {
+        guard let address = address else { return nil }
+        let nameParts = (address.recipientName ?? "").split(separator: " ", maxSplits: 1).map(String.init)
+        return [
+            "recipientName": address.recipientName.map { $0 as Any } ?? NSNull(),
+            "firstName": nameParts.first.map { $0 as Any } ?? NSNull(),
+            "lastName": (nameParts.count > 1 ? nameParts[1] : nil).map { $0 as Any } ?? NSNull(),
+            "streetAddress": address.streetAddress.map { $0 as Any } ?? NSNull(),
+            "extendedAddress": address.extendedAddress.map { $0 as Any } ?? NSNull(),
+            "locality": address.locality.map { $0 as Any } ?? NSNull(),
+            "region": address.region.map { $0 as Any } ?? NSNull(),
+            "postalCode": address.postalCode.map { $0 as Any } ?? NSNull(),
+            "countryCode": address.countryCodeAlpha2.map { $0 as Any } ?? NSNull(),
+            "phoneNumber": phone.map { $0 as Any } ?? NSNull()
+        ]
+    }
+
+    private func normalizedApplePayAddress(_ contact: PKContact?) -> [String: Any]? {
+        guard let contact = contact else { return nil }
+        let name = contact.name
+        let postal = contact.postalAddress
+        let recipient = name.map { PersonNameComponentsFormatter().string(from: $0) }
+        return [
+            "recipientName": recipient.map { $0 as Any } ?? NSNull(),
+            "firstName": name?.givenName.map { $0 as Any } ?? NSNull(),
+            "lastName": name?.familyName.map { $0 as Any } ?? NSNull(),
+            "streetAddress": postal?.street.map { $0 as Any } ?? NSNull(),
+            "extendedAddress": NSNull(),
+            "locality": postal?.city.map { $0 as Any } ?? NSNull(),
+            "region": postal?.state.map { $0 as Any } ?? NSNull(),
+            "postalCode": postal?.postalCode.map { $0 as Any } ?? NSNull(),
+            "countryCode": postal?.isoCountryCode.map { $0 as Any } ?? NSNull(),
+            "phoneNumber": contact.phoneNumber?.stringValue.map { $0 as Any } ?? NSNull()
+        ]
+    }
+
     // MARK: - APPLE PAY DELEGATES
 
     public func paymentAuthorizationViewController(_ controller: PKPaymentAuthorizationViewController,
@@ -600,11 +648,13 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                     print("⚠️ Device data collection failed: \(error.localizedDescription)")
                 }
 
+                let shippingAddress = self.normalizedApplePayAddress(payment.shippingContact)
                 let dict: [String: Any] = [
                     "nonce": nonce.nonce,
                     "type": nonce.type,
                     "description": nonce.description,
-                    "deviceData": deviceData ?? ""
+                    "deviceData": deviceData ?? "",
+                    "shippingAddress": shippingAddress.map { $0 as Any } ?? NSNull()
                 ]
 
                 print("📤 Returning Apple Pay nonce")
