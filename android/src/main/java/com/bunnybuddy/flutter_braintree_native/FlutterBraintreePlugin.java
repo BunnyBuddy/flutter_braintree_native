@@ -495,6 +495,7 @@ public class FlutterBraintreePlugin
             resultMap.put("email", email);
             resultMap.put("payerId", payerId);
             resultMap.put("deviceData", deviceData);
+            resultMap.put("shippingAddress", readShippingAddress(data));
 
             activeResult.success(resultMap);
 
@@ -617,6 +618,15 @@ public class FlutterBraintreePlugin
         activeResult = null;
     }
 
+
+    private Map<String, Object> readShippingAddress(Intent intent) {
+        android.os.Bundle bundle = intent.getBundleExtra("shippingAddress");
+        if (bundle == null || bundle.isEmpty()) return null;
+        Map<String, Object> address = new HashMap<>();
+        for (String key : bundle.keySet()) address.put(key, bundle.getString(key));
+        return address;
+    }
+
     // =========================================================================
     // Google Pay
     // =========================================================================
@@ -640,6 +650,7 @@ public class FlutterBraintreePlugin
 
             resultMap.put("nonce", nonce);
             resultMap.put("deviceData", deviceData);
+            resultMap.put("shippingAddress", readShippingAddress(data));
 
             activeResult.success(resultMap);
 
@@ -1142,6 +1153,10 @@ public class FlutterBraintreePlugin
                         "environment",
                         environment
                 );
+                intent.putExtra("requestShippingAddress", Boolean.TRUE.equals(call.argument("requestShippingAddress")));
+                intent.putExtra("shippingPhoneNumberRequired", Boolean.TRUE.equals(call.argument("shippingPhoneNumberRequired")));
+                java.util.ArrayList<String> allowedCountries = call.argument("allowedShippingCountries");
+                if (allowedCountries != null) intent.putStringArrayListExtra("allowedShippingCountries", allowedCountries);
 
                 launchActivityForResult(
                         intent,
@@ -1279,6 +1294,8 @@ public class FlutterBraintreePlugin
                         userLocationConsent != null
                                 && userLocationConsent
                 );
+                intent.putExtra("requestShippingAddress", Boolean.TRUE.equals(call.argument("requestShippingAddress")));
+                intent.putExtra("shippingAddressEditable", Boolean.TRUE.equals(call.argument("shippingAddressEditable")));
 
                 launchActivityForResult(
                         intent,
