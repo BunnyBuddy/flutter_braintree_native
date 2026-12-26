@@ -279,6 +279,7 @@ class Braintree {
     String countryCode = 'US',
     String currencyCode = 'USD',
     String? merchantIdentifier,
+    bool requestShippingAddress = false,
   }) async {
     if (_validateRequired('tokenizationKey', tokenizationKey) != null || _validateRequired('amount', amount) != null || _validateRequired('displayName', displayName) != null || _validateRequired('companyName', companyName) != null) {
       return {'error': 'Apple Pay fields must not be empty'};
@@ -294,6 +295,7 @@ class Braintree {
           'merchantIdentifier': merchantIdentifier,
           'countryCode': countryCode,
           'currencyCode': currencyCode,
+          'requestShippingAddress': requestShippingAddress,
         }
       });
 
@@ -394,9 +396,163 @@ class Braintree {
     required String currencyCode,
     required String merchantName,
     required String environment, // "TEST" or "PRODUCTION"
+    bool requestShippingAddress = false,
+    List<String>? allowedShippingCountries,
+    bool shippingPhoneNumberRequired = false,
   }) async {
     if (_validateRequired('tokenizationKey', tokenizationKey) != null || _validateRequired('amount', amount) != null || _validateRequired('currencyCode', currencyCode) != null || _validateRequired('merchantName', merchantName) != null || _validateRequired('environment', environment) != null) {
       return {'error': 'Google Pay fields must not be empty'};
+    }
+
+    if (shippingPhoneNumberRequired && !requestShippingAddress) {
+      return {'error': 'shippingPhoneNumberRequired requires requestShippingAddress to be true'};
+    }
+    final countries = allowedShippingCountries?.map((country) => country.trim().toUpperCase()).toList();
+    if (countries != null && countries.any((country) => !RegExp(r'^[A-Z]{2}
+        'tokenizationKey': tokenizationKey,
+        'amount': amount,
+        'currencyCode': currencyCode,
+        'googleMerchantName': merchantName,
+        'environment': environment,
+        'requestShippingAddress': requestShippingAddress,
+        'allowedShippingCountries': countries,
+        'shippingPhoneNumberRequired': shippingPhoneNumberRequired,
+      });
+
+      if (result != null && result is Map) {
+        return Map<String, dynamic>.from(result);
+      }
+    } on PlatformException catch (e) {
+      return {'error': e.message};
+    }
+
+    return null;
+  }
+
+  /// Starts a PayPal checkout flow using the native Braintree SDK.
+  ///
+  /// The [authorization] must be either a client token or tokenization key.
+  ///
+  /// Parameters:
+  /// - [amount] → Payment amount as a string (e.g., "12.34").
+  /// - [currencyCode] → ISO currency code (default: "USD").
+  /// - [returnUrl] → Must match your application's URL scheme
+  ///   (e.g., "com.yourapp.braintree://paypal").
+  /// - [hasUserLocationConsent] → Whether the user has consented to location usage.
+  ///
+  /// Returns:
+  /// - A `Map<String, dynamic>` containing:
+  ///     - `nonce` → The PayPal payment method nonce.
+  ///     - `email` → The PayPal account email (if available).
+  ///     - `payerId` → The PayPal payer ID.
+  ///     - `deviceData` → Fraud detection device data (if collected).
+  /// - A map containing `error` if a platform error occurs.
+  /// - `null` if the user cancels the PayPal flow.
+  ///
+  /// ⚠️ The return URL must match your AndroidManifest or iOS URL scheme configuration.
+  /// ⚠️ Always verify the nonce on your backend before completing a transaction.
+
+  static Future<Map<String, dynamic>?> startPayPal({
+    required String authorization,
+    required String amount,
+    String currencyCode = "USD", // Default if not provided
+    required String returnUrl,
+    bool hasUserLocationConsent = false,
+    bool requestShippingAddress = false,
+    bool shippingAddressEditable = false,
+  }) async {
+    if (_validateRequired('authorization', authorization) != null || _validateRequired('amount', amount) != null || _validateRequired('returnUrl', returnUrl) != null) {
+      return {'error': 'authorization, amount and returnUrl must not be empty'};
+    }
+
+    try {
+      final result = await _kChannel.invokeMethod('startPayPal', {
+        'authorization': authorization,
+        'amount': amount,
+        'currencyCode': currencyCode,
+        'returnUrl': returnUrl,
+        'hasUserLocationConsent': hasUserLocationConsent,
+        'requestShippingAddress': requestShippingAddress,
+        'shippingAddressEditable': shippingAddressEditable,
+      });
+
+      if (result != null && result is Map) {
+        return Map<String, dynamic>.from(result);
+      }
+    } on PlatformException catch (e) {
+      return {'error': e.message};
+    }
+    return null;
+  }
+
+  /// Starts a PayPal recurring (subscription) flow using the native Braintree SDK.
+  ///
+  /// This flow creates a **billing agreement** with the user's PayPal account,
+  /// allowing your backend to charge the user in the future without requiring
+  /// them to re-authenticate.
+  ///
+  /// ⚠️ This method does NOT charge the user immediately.
+  /// It only returns a payment method nonce that must be sent to your backend
+  /// to create a payment method and perform recurring billing.
+  ///
+  /// Parameters:
+  /// - [authorization] → A client token or tokenization key from your backend.
+  /// - [amount] → Subscription amount as a string (e.g., "4.97").
+  /// - [planName] → Name of the subscription plan shown to the user (e.g., "Premium Plan").
+  /// - [returnUrl] → Must match your app's deep link / app link configuration
+  ///   (e.g., "com.yourapp.braintree://paypal").
+  /// - [hasUserLocationConsent] → Whether the user has consented to location usage
+  ///   (required for PayPal fraud detection compliance).
+  ///
+  /// Returns:
+  /// - A `Map<String, dynamic>` containing:
+  ///     - `nonce` → Payment method nonce (billing agreement token).
+  ///     - `email` → PayPal account email (if available).
+  ///     - `payerId` → PayPal payer ID.
+  ///     - `deviceData` → Fraud detection device data (if collected).
+  /// - A map containing `error` if a platform error occurs.
+  /// - `null` if the user cancels the flow.
+  ///
+  /// ⚠️ IMPORTANT:
+  /// - You MUST send the returned nonce to your backend.
+  /// - Your backend must:
+  ///     1. Create a payment method using the nonce.
+  ///     2. Store the payment method token.
+  ///     3. Charge the user on a recurring basis (e.g., monthly).
+  ///
+  /// ⚠️ PayPal does NOT automatically handle subscriptions in this flow.
+  /// You are responsible for implementing:
+  /// - Subscription status (active/canceled)
+  /// - Billing schedule
+  /// - Retry logic for failed payments
+  ///
+  /// ⚠️ The return URL must match your AndroidManifest or iOS URL scheme configuration.
+  static Future<Map<String, dynamic>?> startPayPalSubscription({
+    required String authorization,
+    required String returnUrl,
+    required String amount,
+    required String planName,
+    bool hasUserLocationConsent = false,
+  }) async {
+    try {
+      final result = await _kChannel.invokeMethod('startPayPalRecurring', {
+        'authorization': authorization,
+        'returnUrl': returnUrl,
+        'amount': amount,
+        'planName': planName,
+        'hasUserLocationConsent': hasUserLocationConsent,
+      });
+
+      if (result != null && result is Map) {
+        return Map<String, dynamic>.from(result);
+      }
+    } on PlatformException catch (e) {
+      return {'error': e.message};
+    }
+    return null;
+  }
+}).hasMatch(country))) {
+      return {'error': 'allowedShippingCountries must contain ISO 3166-1 alpha-2 country codes'};
     }
 
     try {
