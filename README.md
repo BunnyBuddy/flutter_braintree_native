@@ -282,6 +282,66 @@ if (result != null) {
 }
 ```
 
+
+### Native shipping address collection (Stage 1)
+
+Shipping address collection is opt-in and defaults to `false`, so existing calls
+keep their previous behavior.
+
+**Google Pay (Android):**
+
+```dart
+final result = await Braintree.startGooglePay(
+  tokenizationKey: tokenizationKey,
+  amount: '19.99',
+  currencyCode: 'USD',
+  merchantName: 'Example Store',
+  environment: 'TEST',
+  requestShippingAddress: true,
+  allowedShippingCountries: ['US', 'CA'], // Optional ISO 3166-1 alpha-2 codes
+  shippingPhoneNumberRequired: true, // Requires requestShippingAddress
+);
+```
+
+**PayPal Checkout (Android and iOS):**
+
+```dart
+final result = await Braintree.startPayPal(
+  authorization: clientToken,
+  amount: '19.99',
+  currencyCode: 'USD',
+  returnUrl: 'com.example.app.braintree://paypal',
+  requestShippingAddress: true,
+  shippingAddressEditable: true,
+);
+```
+
+**Apple Pay (iOS):**
+
+```dart
+final result = await Braintree.startApplePay(
+  tokenizationKey: tokenizationKey,
+  amount: '19.99',
+  displayName: 'Order',
+  companyName: 'Example Store',
+  requestShippingAddress: true,
+);
+```
+
+When available, all three methods return the same `shippingAddress` map alongside
+the nonce. Its keys are `recipientName`, `firstName`, `lastName`,
+`streetAddress`, `extendedAddress`, `locality`, `region`, `postalCode`,
+`countryCode`, and `phoneNumber`. Values may be null or absent when the
+provider does not supply a field. If the provider does not return an address,
+`shippingAddress` is null. The address is customer-provided payment-sheet data;
+validate serviceability, normalize it, and calculate final shipping/tax on your
+backend before creating the Braintree transaction.
+
+Card entry and Venmo do not provide an equivalent provider-owned shipping
+address selector. PayPal's editable-address setting only enables editing when a
+shipping address override is configured; it does not force editing of a PayPal
+account's stored address. Google Pay country restrictions are optional.
+
 ### ⚠️ Security Notice
 
 This plugin only tokenizes payment methods and returns a payment nonce.
