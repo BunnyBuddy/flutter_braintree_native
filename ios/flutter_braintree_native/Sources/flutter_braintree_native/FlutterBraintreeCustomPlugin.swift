@@ -649,16 +649,27 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                 }
 
                 let shippingAddress = self.normalizedApplePayAddress(payment.shippingContact)
+                let safeShippingAddress: [String: Any]? = shippingAddress.map { address in
+                    address.reduce(into: [String: Any]()) { safeAddress, entry in
+                        if let value = entry.value as? String {
+                            safeAddress[entry.key] = value
+                        } else {
+                            safeAddress[entry.key] = NSNull()
+                        }
+                    }
+                }
+
+                // Only return StandardMessageCodec-compatible values over the Flutter channel.
+                // Keep the Apple Pay response intentionally small while preserving the nonce,
+                // device data, and optional shipping address.
                 let dict: [String: Any] = [
-                    "nonce": nonce.nonce,
-                    "type": nonce.type,
-                    "description": nonce.description,
-                    "deviceData": deviceData ?? "",
-                    "shippingAddress": shippingAddress.map { $0 as Any } ?? NSNull()
+                    "nonce": nonce.nonce as String,
+                    "deviceData": (deviceData as? String) ?? "",
+                    "shippingAddress": safeShippingAddress ?? NSNull()
                 ]
 
                 print("📤 Returning Apple Pay nonce")
-                self.applePayCompletion? (dict)
+                self.applePayCompletion?(dict)
 
                 completion(PKPaymentAuthorizationResult(status: .success, errors: nil))
                 self.isHandlingResult = false
