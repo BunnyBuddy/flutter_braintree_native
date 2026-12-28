@@ -7,6 +7,7 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.braintreepayments.api.core.PaymentMethodNonce;
 import com.braintreepayments.api.datacollector.DataCollectorRequest;
 import com.braintreepayments.api.datacollector.DataCollector;
 
@@ -82,8 +83,8 @@ public class GooglePayActivity extends AppCompatActivity {
 
                     Log.d(TAG, "Google Pay SUCCESS");
 
-                    Object paymentNonce = ((GooglePayResult.Success) googlePayResult).getNonce();
-                    String nonce = ((com.braintreepayments.api.core.PaymentMethodNonce) paymentNonce).getString();
+                    PaymentMethodNonce paymentNonce = ((GooglePayResult.Success) googlePayResult).getNonce();
+                    String nonce = paymentNonce.getString();
                     Object shippingAddress = invokeGetter(paymentNonce, "getShippingAddress");
 
 
