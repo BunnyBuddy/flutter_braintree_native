@@ -595,20 +595,33 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
 
     private func normalizedApplePayAddress(_ contact: PKContact?) -> [String: Any]? {
         guard let contact = contact else { return nil }
+
         let name = contact.name
         let postal = contact.postalAddress
+
+        // Extract plain optional strings before bridging them to Any.
+        // This avoids boxing nested Optional values that later fail String casts.
         let recipient = name.map { PersonNameComponentsFormatter().string(from: $0) }
+        let firstName = name?.givenName
+        let lastName = name?.familyName
+        let streetAddress = postal.flatMap { $0.street }
+        let locality = postal.flatMap { $0.city }
+        let region = postal.flatMap { $0.state }
+        let postalCode = postal.flatMap { $0.postalCode }
+        let countryCode = postal.map { $0.isoCountryCode }
+        let phoneNumber = contact.phoneNumber?.stringValue
+
         return [
             "recipientName": recipient.map { $0 as Any } ?? NSNull(),
-            "firstName": name?.givenName.map { $0 as Any } ?? NSNull(),
-            "lastName": name?.familyName.map { $0 as Any } ?? NSNull(),
-            "streetAddress": postal?.street.map { $0 as Any } ?? NSNull(),
+            "firstName": firstName.map { $0 as Any } ?? NSNull(),
+            "lastName": lastName.map { $0 as Any } ?? NSNull(),
+            "streetAddress": streetAddress.map { $0 as Any } ?? NSNull(),
             "extendedAddress": NSNull(),
-            "locality": postal?.city.map { $0 as Any } ?? NSNull(),
-            "region": postal?.state.map { $0 as Any } ?? NSNull(),
-            "postalCode": postal?.postalCode.map { $0 as Any } ?? NSNull(),
-            "countryCode": postal?.isoCountryCode.map { $0 as Any } ?? NSNull(),
-            "phoneNumber": contact.phoneNumber?.stringValue.map { $0 as Any } ?? NSNull()
+            "locality": locality.map { $0 as Any } ?? NSNull(),
+            "region": region.map { $0 as Any } ?? NSNull(),
+            "postalCode": postalCode.map { $0 as Any } ?? NSNull(),
+            "countryCode": countryCode.map { $0 as Any } ?? NSNull(),
+            "phoneNumber": phoneNumber.map { $0 as Any } ?? NSNull()
         ]
     }
 
