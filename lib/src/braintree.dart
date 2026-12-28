@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// A Flutter wrapper around the native Braintree SDKs.
@@ -299,8 +300,23 @@ class Braintree {
         }
       });
 
-      return Map<String, dynamic>.from(result ?? {});
-    } on PlatformException {
+      final response = Map<String, dynamic>.from(result ?? {});
+      final shippingAddress = response['shippingAddress'];
+
+      debugPrint(
+        '🍏 Apple Pay Flutter result received. '
+        'shippingAddress present: ${shippingAddress is Map}',
+      );
+      if (shippingAddress is Map) {
+        debugPrint('🍏 Apple Pay shippingAddress: $shippingAddress');
+      }
+
+      return response;
+    } on PlatformException catch (e) {
+      debugPrint(
+        '❌ Apple Pay platform exception: code=${e.code}, '
+        'message=${e.message}',
+      );
       return null;
     }
   }
