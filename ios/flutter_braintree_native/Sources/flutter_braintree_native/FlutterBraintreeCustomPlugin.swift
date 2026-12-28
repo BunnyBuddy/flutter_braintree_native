@@ -524,7 +524,7 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
             request.currencyCode = currencyCode
             request.merchantCapabilities = [.capability3DS, .capabilityDebit, .capabilityCredit]
             let requestShippingAddress = (info["requestShippingAddress"] as? Bool) ?? false
-            print("🍏 Apple Pay shipping address requested: \\(requestShippingAddress)")
+            print("🍏 Apple Pay shipping address requested: \(requestShippingAddress)")
             if requestShippingAddress {
                 request.requiredShippingContactFields = [.name, .postalAddress, .phoneNumber]
                 print("🍏 Apple Pay required shipping contact fields: name, postalAddress, phoneNumber")
@@ -657,15 +657,15 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                     let name = contact.name
                     let postal = contact.postalAddress
                     print("🍏 Apple Pay shipping contact received: true")
-                    print("🍏 Apple Pay contact fields present — name: \\(name != nil), phone: \\(contact.phoneNumber != nil), postalAddress: \\(postal != nil)")
-                    print("🍏 Apple Pay address components present — street: \\(!(postal?.street.isEmpty ?? true)), city: \\(!(postal?.city.isEmpty ?? true)), state: \\(!(postal?.state.isEmpty ?? true)), postalCode: \\(!(postal?.postalCode.isEmpty ?? true)), country: \\(!(postal?.isoCountryCode.isEmpty ?? true))")
-                    print("🍏 Apple Pay name components present — givenName: \\(!(name?.givenName.isEmpty ?? true)), familyName: \\(!(name?.familyName.isEmpty ?? true))")
+                    print("🍏 Apple Pay contact fields present — name: \(name != nil), phone: \(contact.phoneNumber != nil), postalAddress: \(postal != nil)")
+                    print("🍏 Apple Pay address components present — street: \(!(postal?.street.isEmpty ?? true)), city: \(!(postal?.city.isEmpty ?? true)), state: \(!(postal?.state.isEmpty ?? true)), postalCode: \(!(postal?.postalCode.isEmpty ?? true)), country: \(!(postal?.isoCountryCode.isEmpty ?? true))")
+                    print("🍏 Apple Pay name components present — givenName: \(!(name?.givenName.isEmpty ?? true)), familyName: \(!(name?.familyName.isEmpty ?? true))")
                 } else {
                     print("⚠️ Apple Pay shipping contact received: nil")
                 }
 
                 let shippingAddress = self.normalizedApplePayAddress(payment.shippingContact)
-                print("🍏 Normalized Apple Pay shipping address available: \\(shippingAddress != nil)")
+                print("🍏 Normalized Apple Pay shipping address available: \(shippingAddress != nil)")
                 let safeShippingAddress: [String: Any]? = shippingAddress.map { address in
                     address.reduce(into: [String: Any]()) { safeAddress, entry in
                         if let value = entry.value as? String {
