@@ -658,7 +658,7 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                     let postal = contact.postalAddress
                     print("🍏 Apple Pay shipping contact received: true")
                     print("🍏 Apple Pay contact fields present — name: \(name != nil), phone: \(contact.phoneNumber != nil), postalAddress: \(postal != nil)")
-                    print("🍏 Apple Pay address components present — street: \(postal.map { !($0.street?.isEmpty ?? true) } ?? false), city: \(postal.map { !($0.city?.isEmpty ?? true) } ?? false), state: \(postal.map { !($0.state?.isEmpty ?? true) } ?? false), postalCode: \(postal.map { !($0.postalCode?.isEmpty ?? true) } ?? false), country: \(postal.map { !$0.isoCountryCode.isEmpty } ?? false)")
+                    print("🍏 Apple Pay address components present — street: \(postal.map { !($0.street.isEmpty ?? true) } ?? false), city: \(postal.map { !($0.city.isEmpty ?? true) } ?? false), state: \(postal.map { !($0.state.isEmpty ?? true) } ?? false), postalCode: \(postal.map { !($0.postalCode.isEmpty ?? true) } ?? false), country: \(postal.map { !$0.isoCountryCode.isEmpty } ?? false)")
                     print("🍏 Apple Pay name components present — givenName: \(!(name?.givenName?.isEmpty ?? true)), familyName: \(!(name?.familyName?.isEmpty ?? true)))")
                 } else {
                     print("⚠️ Apple Pay shipping contact received: nil")
