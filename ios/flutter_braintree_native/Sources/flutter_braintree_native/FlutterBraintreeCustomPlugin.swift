@@ -607,6 +607,8 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
         let streetAddress = postal.flatMap { $0.street }
         let locality = postal.flatMap { $0.city }
         let region = postal.flatMap { $0.state }
+        let subAdministrativeArea = postal.flatMap { $0.subAdministrativeArea }
+        let subLocality = postal.flatMap { $0.subLocality }
         let postalCode = postal.flatMap { $0.postalCode }
         let countryCode = postal.map { $0.isoCountryCode }
         let phoneNumber = contact.phoneNumber?.stringValue
@@ -618,6 +620,8 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
             "streetAddress": streetAddress.map { $0 as Any } ?? NSNull(),
             "extendedAddress": NSNull(),
             "locality": locality.map { $0 as Any } ?? NSNull(),
+            "subAdministrativeArea": subAdministrativeArea.map { $0 as Any } ?? NSNull(),
+            "subLocality": subLocality.map { $0 as Any } ?? NSNull(),
             "region": region.map { $0 as Any } ?? NSNull(),
             "postalCode": postalCode.map { $0 as Any } ?? NSNull(),
             "countryCode": countryCode.map { $0 as Any } ?? NSNull(),
