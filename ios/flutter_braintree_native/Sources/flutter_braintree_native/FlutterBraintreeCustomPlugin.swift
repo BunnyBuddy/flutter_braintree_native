@@ -526,7 +526,7 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
             let requestShippingAddress = (info["requestShippingAddress"] as? Bool) ?? false
             print("🍏 Apple Pay shipping address requested: \(requestShippingAddress)")
             if requestShippingAddress {
-                request.requiredShippingContactFields = [.name, .postalAddress, .phoneNumber]
+                request.requiredShippingContactFields = [.name, .postalAddress, .phoneNumber, .emailAddress]
                 print("🍏 Apple Pay required shipping contact fields: name, postalAddress, phoneNumber")
             } else {
                 print("⚠️ Apple Pay shipping contact fields were not requested")
@@ -598,12 +598,13 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
 
         let name = contact.name
         let postal = contact.postalAddress
-
-        // Extract plain optional strings before bridging them to Any.
-        // This avoids boxing nested Optional values that later fail String casts.
-        let recipient = name.map { PersonNameComponentsFormatter().string(from: $0) }
+        
+        let recipient = name.map {
+            PersonNameComponentsFormatter().string(from: $0)
+        }
         let firstName = name?.givenName
         let lastName = name?.familyName
+        let emailAddress = contact.emailAddress
         let streetAddress = postal.flatMap { $0.street }
         let locality = postal.flatMap { $0.city }
         let region = postal.flatMap { $0.state }
@@ -617,6 +618,7 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
             "recipientName": recipient.map { $0 as Any } ?? NSNull(),
             "firstName": firstName.map { $0 as Any } ?? NSNull(),
             "lastName": lastName.map { $0 as Any } ?? NSNull(),
+            "email": emailAddress.map { $0 as Any } ?? NSNull(),
             "streetAddress": streetAddress.map { $0 as Any } ?? NSNull(),
             "extendedAddress": NSNull(),
             "locality": locality.map { $0 as Any } ?? NSNull(),
@@ -674,6 +676,7 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                     let name = contact.name
                     let postal = contact.postalAddress
                     print("🍏 Apple Pay shipping contact received: true")
+                    print("🍏 Apple Pay email available: \(contact.emailAddress != nil)")
                     print("🍏 Apple Pay contact fields present — name: \(name != nil), phone: \(contact.phoneNumber != nil), postalAddress: \(postal != nil)")
                     print("🍏 Apple Pay address components present — street: \(postal.map { !($0.street.isEmpty ?? true) } ?? false), city: \(postal.map { !($0.city.isEmpty ?? true) } ?? false), state: \(postal.map { !($0.state.isEmpty ?? true) } ?? false), postalCode: \(postal.map { !($0.postalCode.isEmpty ?? true) } ?? false), country: \(postal.map { !$0.isoCountryCode.isEmpty } ?? false)")
                     print("🍏 Apple Pay name components present — givenName: \(!(name?.givenName?.isEmpty ?? true)), familyName: \(!(name?.familyName?.isEmpty ?? true)))")
