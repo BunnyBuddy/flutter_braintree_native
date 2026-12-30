@@ -468,6 +468,7 @@ class Braintree {
         'googleMerchantName': merchantName,
         'environment': environment,
         'requestShippingAddress': requestShippingAddress,
+        'requestEmail': requestEmail,
         'allowedShippingCountries': countries,
         'shippingPhoneNumberRequired': shippingPhoneNumberRequired,
       });
