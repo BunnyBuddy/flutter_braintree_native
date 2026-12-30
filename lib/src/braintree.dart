@@ -396,10 +396,21 @@ class Braintree {
   /// - [merchantName] → Your merchant display name.
   /// - [environment] → Either "TEST" or "PRODUCTION".
   ///
+  /// Shipping address:
+  /// - Set [requestShippingAddress] to `true` to request the address in the
+  ///   Google Pay sheet.
+  /// - Optionally restrict the countries with [allowedShippingCountries].
+  /// - The address is returned to Flutter in the `shippingAddress` map key.
+  ///
   /// Returns:
   /// - A `Map<String, dynamic>` containing:
   ///     - `nonce` → The Google Pay payment method nonce.
   ///     - `deviceData` → Fraud detection device data (if available).
+  ///     - `shippingAddress` → The shipping address returned by Google Pay,
+  ///       or `null` when it was not requested or was not provided.
+  ///       Available fields: `recipientName`, `streetAddress`,
+  ///       `extendedAddress`, `locality`, `region`, `postalCode`,
+  ///       `countryCode`, and `phoneNumber` (when available).
   /// - A map containing `error` if a platform error occurs.
   /// - `null` if the user cancels the Google Pay flow.
   ///
