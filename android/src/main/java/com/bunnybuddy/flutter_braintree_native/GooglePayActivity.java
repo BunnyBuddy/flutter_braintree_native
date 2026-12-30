@@ -8,10 +8,12 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.braintreepayments.api.core.PaymentMethodNonce;
+import com.braintreepayments.api.core.PostalAddress;
 import com.braintreepayments.api.datacollector.DataCollectorRequest;
 import com.braintreepayments.api.datacollector.DataCollector;
 
 import com.braintreepayments.api.datacollector.DataCollectorResult;
+import com.braintreepayments.api.googlepay.GooglePayCardNonce;
 import com.braintreepayments.api.googlepay.GooglePayClient;
 import com.braintreepayments.api.googlepay.GooglePayLauncher;
 import com.braintreepayments.api.googlepay.GooglePayPaymentAuthRequest;
@@ -85,7 +87,12 @@ public class GooglePayActivity extends AppCompatActivity {
 
                     PaymentMethodNonce paymentNonce = ((GooglePayResult.Success) googlePayResult).getNonce();
                     String nonce = paymentNonce.getString();
-                    Object shippingAddress = invokeGetter(paymentNonce, "getShippingAddress");
+
+                    // Google Pay card nonces expose the shipping address as a typed
+                    // PostalAddress. Other nonce types (for example PayPal) do not.
+                    PostalAddress shippingAddress = paymentNonce instanceof GooglePayCardNonce
+                            ? ((GooglePayCardNonce) paymentNonce).getShippingAddress()
+                            : null;
 
 
                     // Collect device data via the DataCollector API for fraud detection
@@ -130,6 +137,7 @@ public class GooglePayActivity extends AppCompatActivity {
                             Intent resultIntent = new Intent();
                             resultIntent.putExtra("nonce", nonce);
                             resultIntent.putExtra("deviceData", (String) null);
+                            putShippingAddress(resultIntent, shippingAddress);
                             setResult(Activity.RESULT_OK, resultIntent);
                             finish();
                         }
@@ -210,28 +218,19 @@ public class GooglePayActivity extends AppCompatActivity {
 
 
 
-    private Object invokeGetter(Object target, String methodName) {
-        if (target == null) return null;
-        try { return target.getClass().getMethod(methodName).invoke(target); }
-        catch (Exception ignored) { return null; }
-    }
-    private String addressValue(Object address, String getter) {
-        Object value = invokeGetter(address, getter);
-        return value == null ? null : value.toString();
-    }
-    private void putShippingAddress(Intent intent, Object source) {
+    private void putShippingAddress(Intent intent, PostalAddress source) {
         if (source == null || !requestShippingAddress) return;
-        android.os.Bundle address = new android.os.Bundle();
-        address.putString("recipientName", addressValue(source, "getRecipientName"));
-        address.putString("firstName", addressValue(source, "getFirstName"));
-        address.putString("lastName", addressValue(source, "getLastName"));
-        address.putString("streetAddress", addressValue(source, "getStreetAddress"));
-        address.putString("extendedAddress", addressValue(source, "getExtendedAddress"));
-        address.putString("locality", addressValue(source, "getLocality"));
-        address.putString("region", addressValue(source, "getRegion"));
-        address.putString("postalCode", addressValue(source, "getPostalCode"));
-        address.putString("countryCode", addressValue(source, "getCountryCode"));
-        address.putString("phoneNumber", addressValue(source, "getPhoneNumber"));
+
+        Bundle address = new Bundle();
+        address.putString("recipientName", source.getRecipientName());
+        address.putString("streetAddress", source.getStreetAddress());
+        address.putString("extendedAddress", source.getExtendedAddress());
+        address.putString("locality", source.getLocality());
+        address.putString("region", source.getRegion());
+        address.putString("postalCode", source.getPostalCode());
+        address.putString("countryCode", source.getCountryCodeAlpha2());
+        address.putString("phoneNumber", source.getPhoneNumber());
+
         intent.putExtra("shippingAddress", address);
     }
 
