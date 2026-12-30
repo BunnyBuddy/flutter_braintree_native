@@ -132,6 +132,7 @@ public class GooglePayActivity extends AppCompatActivity {
                             resultIntent.putExtra("nonce", nonce);
                             resultIntent.putExtra("deviceData", (String) null);
                             putShippingAddress(resultIntent, shippingAddress);
+                            putEmail(resultIntent, email);
                             resultIntent.putExtra("deviceDataError", e.getMessage());
                             setResult(Activity.RESULT_OK, resultIntent);
                             finish();
@@ -144,6 +145,7 @@ public class GooglePayActivity extends AppCompatActivity {
                             resultIntent.putExtra("nonce", nonce);
                             resultIntent.putExtra("deviceData", (String) null);
                             putShippingAddress(resultIntent, shippingAddress);
+                            putEmail(resultIntent, email);
                             setResult(Activity.RESULT_OK, resultIntent);
                             finish();
                         }
