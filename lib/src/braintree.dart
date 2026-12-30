@@ -282,7 +282,6 @@ class Braintree {
     String currencyCode = 'USD',
     String? merchantIdentifier,
     bool requestShippingAddress = false,
-    bool requestEmail = false,
   }) async {
     if (_validateRequired('tokenizationKey', tokenizationKey) != null || _validateRequired('amount', amount) != null || _validateRequired('displayName', displayName) != null || _validateRequired('companyName', companyName) != null) {
       return {'error': 'Apple Pay fields must not be empty'};
@@ -299,7 +298,6 @@ class Braintree {
           'countryCode': countryCode,
           'currencyCode': currencyCode,
           'requestShippingAddress': requestShippingAddress,
-        'requestEmail': requestEmail,
         }
       });
 
@@ -431,6 +429,7 @@ class Braintree {
     required String merchantName,
     required String environment, // "TEST" or "PRODUCTION"
     bool requestShippingAddress = false,
+    bool requestEmail = false,
     List<String>? allowedShippingCountries,
     bool shippingPhoneNumberRequired = false,
   }) async {
