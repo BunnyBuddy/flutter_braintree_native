@@ -264,6 +264,10 @@ class Braintree {
   /// - [countryCode] → ISO country code (default: "US").
   /// - [currencyCode] → ISO currency code (default: "USD").
   /// - [merchantIdentifier] → Optional Apple Pay merchant identifier.
+  /// - [requestShippingAddress] → Whether to request the buyer's name, postal
+  ///   address, and phone number.
+  /// - [requestEmail] → Whether to request the buyer's email address. This can
+  ///   be enabled independently of [requestShippingAddress].
   ///
   /// Returns:
   /// - A `Map<String, dynamic>` containing:
@@ -282,6 +286,7 @@ class Braintree {
     String currencyCode = 'USD',
     String? merchantIdentifier,
     bool requestShippingAddress = false,
+    bool requestEmail = false,
   }) async {
     if (_validateRequired('tokenizationKey', tokenizationKey) != null || _validateRequired('amount', amount) != null || _validateRequired('displayName', displayName) != null || _validateRequired('companyName', companyName) != null) {
       return {'error': 'Apple Pay fields must not be empty'};
@@ -298,6 +303,7 @@ class Braintree {
           'countryCode': countryCode,
           'currencyCode': currencyCode,
           'requestShippingAddress': requestShippingAddress,
+          'requestEmail': requestEmail,
         }
       });
 

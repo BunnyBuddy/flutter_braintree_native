@@ -524,13 +524,21 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
             request.currencyCode = currencyCode
             request.merchantCapabilities = [.capability3DS, .capabilityDebit, .capabilityCredit]
             let requestShippingAddress = (info["requestShippingAddress"] as? Bool) ?? false
-            print("🍏 Apple Pay shipping address requested: \(requestShippingAddress)")
+            let requestEmail = (info["requestEmail"] as? Bool) ?? false
+            var requiredShippingContactFields = Set<PKContactField>()
+
             if requestShippingAddress {
-                request.requiredShippingContactFields = [.name, .postalAddress, .phoneNumber, .emailAddress]
-                print("🍏 Apple Pay required shipping contact fields: name, postalAddress, phoneNumber")
-            } else {
-                print("⚠️ Apple Pay shipping contact fields were not requested")
+                requiredShippingContactFields.formUnion([.name, .postalAddress, .phoneNumber])
             }
+
+            if requestEmail {
+                requiredShippingContactFields.insert(.emailAddress)
+            }
+
+            request.requiredShippingContactFields = requiredShippingContactFields
+            print("🍏 Apple Pay shipping address requested: \(requestShippingAddress)")
+            print("🍏 Apple Pay email requested: \(requestEmail)")
+            print("🍏 Apple Pay required shipping contact fields: \(requiredShippingContactFields)")
 
             // Summary items — EXACTLY how Apple requires:
             request.paymentSummaryItems = [
@@ -702,6 +710,7 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
                 let dict: [String: Any] = [
                     "nonce": nonce.nonce as String,
                     "deviceData": (deviceData as? String) ?? "",
+                    "email": payment.shippingContact?.emailAddress as Any? ?? NSNull(),
                     "shippingAddress": safeShippingAddress ?? NSNull()
                 ]
 
