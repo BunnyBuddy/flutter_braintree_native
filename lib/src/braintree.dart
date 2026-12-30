@@ -272,6 +272,8 @@ class Braintree {
   /// Returns:
   /// - A `Map<String, dynamic>` containing:
   ///     - `nonce` → The payment method nonce on success.
+  ///     - `email` → The buyer's email address when requested and provided.
+  ///     - `shippingAddress` → The shipping contact details when provided.
   /// - An empty map or `null` if the user cancels.
   /// - `null` if a platform exception occurs.
   ///

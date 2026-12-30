@@ -706,11 +706,12 @@ public class FlutterBraintreeCustomPlugin: BaseFlutterBraintreePlugin, FlutterPl
 
                 // Only return StandardMessageCodec-compatible values over the Flutter channel.
                 // Keep the Apple Pay response intentionally small while preserving the nonce,
-                // device data, and optional shipping address.
+                // device data, email, and optional shipping address.
+                let email = payment.shippingContact?.emailAddress
                 let dict: [String: Any] = [
                     "nonce": nonce.nonce as String,
                     "deviceData": (deviceData as? String) ?? "",
-                    "email": payment.shippingContact?.emailAddress as Any? ?? NSNull(),
+                    "email": email.map { $0 as Any } ?? NSNull(),
                     "shippingAddress": safeShippingAddress ?? NSNull()
                 ]
 
