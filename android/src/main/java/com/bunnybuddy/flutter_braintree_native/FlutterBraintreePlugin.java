@@ -495,6 +495,7 @@ public class FlutterBraintreePlugin
             resultMap.put("email", email);
             resultMap.put("payerId", payerId);
             resultMap.put("deviceData", deviceData);
+            resultMap.put("email", data.getStringExtra("email"));
             resultMap.put("shippingAddress", readShippingAddress(data));
 
             activeResult.success(resultMap);
@@ -1154,6 +1155,7 @@ public class FlutterBraintreePlugin
                         environment
                 );
                 intent.putExtra("requestShippingAddress", Boolean.TRUE.equals(call.argument("requestShippingAddress")));
+                intent.putExtra("requestEmail", Boolean.TRUE.equals(call.argument("requestEmail")));
                 intent.putExtra("shippingPhoneNumberRequired", Boolean.TRUE.equals(call.argument("shippingPhoneNumberRequired")));
                 java.util.ArrayList<String> allowedCountries = call.argument("allowedShippingCountries");
                 if (allowedCountries != null) intent.putStringArrayListExtra("allowedShippingCountries", allowedCountries);

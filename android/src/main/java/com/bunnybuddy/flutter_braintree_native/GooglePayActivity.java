@@ -33,6 +33,7 @@ public class GooglePayActivity extends AppCompatActivity {
     private String googleMerchantName;
     private final boolean hasUserLocationConsent = false;
     private boolean requestShippingAddress;
+    private boolean requestEmail;
     private boolean shippingPhoneNumberRequired;
     private java.util.ArrayList<String> allowedShippingCountries;
 
@@ -49,6 +50,7 @@ public class GooglePayActivity extends AppCompatActivity {
         environment = intent.getStringExtra("environment");
         googleMerchantName = intent.getStringExtra("googleMerchantName"); // optional
         requestShippingAddress = intent.getBooleanExtra("requestShippingAddress", false);
+        requestEmail = intent.getBooleanExtra("requestEmail", false);
         shippingPhoneNumberRequired = intent.getBooleanExtra("shippingPhoneNumberRequired", false);
         allowedShippingCountries = intent.getStringArrayListExtra("allowedShippingCountries");
 
@@ -93,6 +95,9 @@ public class GooglePayActivity extends AppCompatActivity {
                     PostalAddress shippingAddress = paymentNonce instanceof GooglePayCardNonce
                             ? ((GooglePayCardNonce) paymentNonce).getShippingAddress()
                             : null;
+                    String email = paymentNonce instanceof GooglePayCardNonce
+                            ? ((GooglePayCardNonce) paymentNonce).getEmail()
+                            : null;
 
 
                     // Collect device data via the DataCollector API for fraud detection
@@ -114,6 +119,7 @@ public class GooglePayActivity extends AppCompatActivity {
                             resultIntent.putExtra("nonce", nonce);
                             resultIntent.putExtra("deviceData", deviceData);
                             putShippingAddress(resultIntent, shippingAddress);
+                            putEmail(resultIntent, email);
                             setResult(Activity.RESULT_OK, resultIntent);
                             finish();
                         } else if (dataCollectorResult instanceof DataCollectorResult.Failure) {
@@ -179,6 +185,7 @@ public class GooglePayActivity extends AppCompatActivity {
         GooglePayRequest request = new GooglePayRequest(currencyCode, amount, GooglePayTotalPriceStatus.TOTAL_PRICE_STATUS_FINAL);
         request.setEnvironment(environment);
         request.setShippingAddressRequired(requestShippingAddress);
+        request.setEmailRequired(requestEmail);
         if (requestShippingAddress) {
             request.setShippingAddressParameters(new GooglePayShippingAddressParameters(allowedShippingCountries, shippingPhoneNumberRequired));
         }
@@ -232,6 +239,12 @@ public class GooglePayActivity extends AppCompatActivity {
         address.putString("phoneNumber", source.getPhoneNumber());
 
         intent.putExtra("shippingAddress", address);
+    }
+
+    private void putEmail(Intent intent, String email) {
+        if (requestEmail) {
+            intent.putExtra("email", email);
+        }
     }
 
     private void finishWithError(String msg) {

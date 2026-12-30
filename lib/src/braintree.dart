@@ -87,6 +87,7 @@ class Braintree {
   /// - A `Map<String, dynamic>` containing:
   ///     - `nonce` → The payment method nonce.
   ///     - `deviceData` → Fraud detection device data (if available).
+  ///     - `email` → The buyer email, or `null` if unavailable.
   ///     - `liabilityShifted` → Whether liability shifted after successful
   ///       3D Secure authentication.
   ///     - `liabilityShiftPossible` → Whether liability shift was possible.
@@ -281,6 +282,7 @@ class Braintree {
     String currencyCode = 'USD',
     String? merchantIdentifier,
     bool requestShippingAddress = false,
+    bool requestEmail = false,
   }) async {
     if (_validateRequired('tokenizationKey', tokenizationKey) != null || _validateRequired('amount', amount) != null || _validateRequired('displayName', displayName) != null || _validateRequired('companyName', companyName) != null) {
       return {'error': 'Apple Pay fields must not be empty'};
@@ -297,6 +299,7 @@ class Braintree {
           'countryCode': countryCode,
           'currencyCode': currencyCode,
           'requestShippingAddress': requestShippingAddress,
+        'requestEmail': requestEmail,
         }
       });
 
@@ -401,6 +404,10 @@ class Braintree {
   ///   Google Pay sheet.
   /// - Optionally restrict the countries with [allowedShippingCountries].
   /// - The address is returned to Flutter in the `shippingAddress` map key.
+  ///
+  /// Email:
+  /// - Set [requestEmail] to `true` to request the buyer's email address.
+  /// - The email is returned in the `email` key when Google Pay provides it.
   ///
   /// Returns:
   /// - A `Map<String, dynamic>` containing:
